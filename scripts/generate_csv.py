@@ -344,10 +344,16 @@ def normalise_row(header_map, raw_row):
         key = header_map.get(orig_col)
         if key:
             mapped[key] = (value or "").strip() if isinstance(value, str) else value
-    if "city_code" not in mapped and "city_name" in mapped:
+    city_code = mapped.get("city_code", "")
+    if city_code in CITY_NAME_TO_CODE:
+        mapped["city_code"] = CITY_NAME_TO_CODE[city_code]
+    elif "city_name" in mapped:
         mapped["city_code"] = CITY_NAME_TO_CODE.get(mapped["city_name"], "")
-    if "district_code" not in mapped and "district_name" in mapped:
-        city_code = mapped.get("city_code", "")
+    city_code = mapped.get("city_code", "")
+    dist_code = mapped.get("district_code", "")
+    if (city_code, dist_code) in DISTRICT_NAME_TO_CODE:
+        mapped["district_code"] = DISTRICT_NAME_TO_CODE[(city_code, dist_code)]
+    elif "district_name" in mapped:
         mapped["district_code"] = DISTRICT_NAME_TO_CODE.get(
             (city_code, mapped["district_name"]), ""
         )
